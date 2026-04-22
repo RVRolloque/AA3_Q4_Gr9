@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Pre-Order Form</title>
+  <style>
+    body {
+      font-family: Arial;
+      background-color: #94d8ff;
+    }
+
+    .container {
+      width: 500px;
+      margin: auto;
+      background: #113c6e;
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 50px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    input, select {
+      width: 95%;
+      padding: 8px;
+      margin: 8px 0;
+    }
+
+    #terms {
+      width: 10%;
+    }
+
+    button {
+      padding: 10px;
+      width: 100%;
+      margin-top: 5px;
+      background-color: #3376ad;
+      color: #5797eb;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #21547e;
+    }
+
+    .error {
+      color: red;
+      margin-bottom: 10px;
+      min-height: 18px;
+    }
+
+    h2 {
+      color: #599dd4;
+      text-align: center;
+    }
+
+    p {
+      color: #599dd4;
+      text-align: center;  
+    }
+
+    label {
+      color: #599dd4;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>HydraSafe Pre-Order</h2>
+
+  <p>HydraSafe is a smart water bottle that monitors your water quality in real-time. 
+    It detects pH levels and total dissolved solids (TDS) to ensure your water is safe. 
+    The built-in sensor provides instant feedback through a digital display. 
+    Perfect for travel, school, and daily hydration. 
+    Stay safe and hydrated with HydraSafe.</p>
+
+  <!-- Error Message Area -->
+  <div id="errorMsg" class="error"></div>
+
+  <form onsubmit="return handleOrder()">
+   
+    <label>Name:</label>
+    <input type="text" id="name">
+
+    <label>Product:</label>
+    <select id="variant">
+        <option value="">Select</option>
+        <option value="HydraSafe 250ML|750">HydraSafe 250ML (PHP 750)</option>
+        <option value="HydraSafe 500ML|1200">HydraSafe 500ML (PHP 1200)</option>
+    </select>
+
+    <label>Quantity:</label>
+    <input type="number" id="quantity">
+
+    <label>Pickup Method:</label>
+    <select id="pickup">
+      <option value="">Select</option>
+      <option value="Delivery">Delivery</option>
+      <option value="Meetup">Meetup</option>
+    </select>
+
+    <label>Address (for delivery only):</label>
+    <input type="text" id="address">
+
+    <label>
+      <input type="checkbox" id="terms"> I accept terms
+    </label>
+    <br><br>
+
+    <button type="button" onclick="loadPreviousOrder()">Load Previous Order</button>
+    <button type="submit">Submit</button>
+
+  </form>
+</div>
+
+<script>
+// COOKIE FUNCTIONS
+function setCookie(name, value, maxAge) {
+  document.cookie = name + "=" + value + "; max-age=" + maxAge + "; path=/";
+}
+
+function getCookie(name) {
+  let cookies = document.cookie.split("; ");
+  for (let i = 0; i < cookies.length; i++) {
+    let parts = cookies[i].split("=");
+    if (parts[0] === name) {
+      return parts[1];
+    }
+  }
+  return "";
+}
+
+// VALIDATION
+function validateForm(name, variant, quantity, pickup, address, terms) {
+  let errorMsg = "";
+
+  if (name === "" || variant === "" || quantity === "" || pickup === "") {
+    errorMsg += "All fields must not be empty.<br>";
+  }
+
+  if (quantity <= 0) {
+    errorMsg += "Quantity must be greater than 0.<br>";
+  }
+
+  if (!terms) {
+    errorMsg += "You must accept the terms.<br>";
+  }
+
+  if (pickup === "Delivery" && address === "") {
+    errorMsg += "Address is required for delivery.<br>";
+  }
+
+  if (errorMsg !== "") {
+    document.getElementById("errorMsg").innerHTML = errorMsg;
+    return false;
+  }
+
+  return true;
+}
+
+// SUBMIT HANDLER
+function handleOrder() {
+  document.getElementById("errorMsg").innerHTML = "";
+
+  let name = document.getElementById("name").value;
+  let variant = document.getElementById("variant").value;
+  let quantity = document.getElementById("quantity").value;
+  let pickup = document.getElementById("pickup").value;
+  let address = document.getElementById("address").value;
+  let terms = document.getElementById("terms").checked;
+
+  if (!validateForm(name, variant, quantity, pickup, address, terms)) {
+    return false;
+  }
+
+  // STORE DATA
+  setCookie("customerName", name, 86400);
+
+  localStorage.setItem("product", variant);
+  localStorage.setItem("quantity", quantity);
+  localStorage.setItem("pickup", pickup);
+  localStorage.setItem("address", address);
+
+  // REDIRECT
+  window.location.href = "summary.html";
+  return false;
+}
+
+// LOAD PREVIOUS ORDER
+function loadPreviousOrder() {
+  let name = getCookie("customerName");
+  let product = localStorage.getItem("product");
+  let quantity = localStorage.getItem("quantity");
+  let pickup = localStorage.getItem("pickup");
+  let address = localStorage.getItem("address");
+
+  if (name === "" && product === null) {
+    document.getElementById("errorMsg").innerHTML = "No previous order data";
+    return;
+  }
+
+  document.getElementById("name").value = name;
+  document.getElementById("variant").value = product;
+  document.getElementById("quantity").value = quantity;
+  document.getElementById("pickup").value = pickup;
+  document.getElementById("address").value = address;
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Summary</title>
+</head>
+<body>
+
+<h2>Order Summary</h2>
+<p id="output"></p>
+
+<script>
+function getCookie(name) {
+  let cookies = document.cookie.split("; ");
+  for (let i = 0; i < cookies.length; i++) {
+    let parts = cookies[i].split("=");
+    if (parts[0] === name) {
+      return parts[1];
+    }
+  }
+  return "";
+}
+
+let name = getCookie("customerName");
+let productData = localStorage.getItem("product");
+let quantity = localStorage.getItem("quantity");
+let pickup = localStorage.getItem("pickup");
+let address = localStorage.getItem("address");
+
+let productName = "";
+let price = 0;
+
+if (productData !== null) {
+  let parts = productData.split("|");
+  productName = parts[0];
+  price = parts[1];
+}
+
+let total = price * quantity;
+
+document.getElementById("output").innerHTML =
+  "Name: " + name + "<br>" +
+  "Product: " + productName + "<br>" +
+  "Quantity: " + quantity + "<br>" +
+  "Total: PHP " + total + "<br>" +
+  "Pickup: " + pickup + "<br>" +
+  (pickup === "Delivery" ? "Address: " + address + "<br>" : "") +
+  "<br>Thank you for your order!";
+</script>
+
+</body>
+</html>
